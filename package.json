@@ -1,0 +1,11 @@
+{
+  "name": "maze-out",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Maze Out — game giải đố giải phóng mũi tên (HTML5 canvas, JavaScript thuần)",
+  "scripts": {
+    "verify": "node tools/verify-levels.mjs",
+    "bundle": "node tools/build-bundle.mjs",
+    "serve": "python -m http.server 5173"
+  }
+}

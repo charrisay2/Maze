@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#F6F1E7">
+  <meta name="description" content="Maze Out — game giải đố giải phóng mũi tên khỏi bàn chơi. 5 màn, 3 mạng, chơi trên trình duyệt.">
+  <title>Maze Out — Giải phóng mũi tên</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%234F8EF7'/%3E%3Cpath d='M18 47V27a7 7 0 0 1 7-7h12' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3Cpath d='M36 11.5 51 20 36 28.5Z' fill='%23fff' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<!-- Icon sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8.2 5.6 18.6 12 8.2 18.4Z" fill="currentColor" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.8" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="15" cy="17" r="2.2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12.5" r="7.5"/><path d="M12 8.5v4.2l2.8 1.7"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3c-.3 0-.6-.1-.8-.3C8.6 17.9 4 14.4 4 9.9 4 7.2 6.1 5 8.8 5c1.3 0 2.5.6 3.2 1.6C12.7 5.6 13.9 5 15.2 5 17.9 5 20 7.2 20 9.9c0 4.5-4.6 8-7.2 10.1-.2.2-.5.3-.8.3z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.2 18h5.6M10.2 21h3.6M12 3.2a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.1 2.3h5.2c0-.9.4-1.7 1.1-2.3A6 6 0 0 0 12 3.2z"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 4.5v5h5"/><path d="M4.8 14.6a8 8 0 1 0 1.6-8.2L4 9.5"/></symbol>
+  <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5h3.2L11.5 5.5v13l-4.3-4H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15 9a4.2 4.2 0 0 1 0 6M17.7 6.4a7.8 7.8 0 0 1 0 11.2"/></symbol>
+  <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5h3.2L11.5 5.5v13l-4.3-4H4z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.8l2.5 5.1 5.6.8-4 3.9.9 5.6L12 16.6l-5 2.6.9-5.6-4-3.9 5.6-.8z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.6 4.4 4.4L19 7.4"/></symbol>
+  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7.5 4h9v4.8a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.6H4.8a2.6 2.6 0 0 0 2.7 4.2M16.5 5.6h2.7a2.6 2.6 0 0 1-2.7 4.2"/><path d="M12 13.3V17M8.5 20.5h7M10 17h4"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 4.5l8 7"/><path d="M6.2 10.4V19h11.6v-8.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h13M12.8 6.2 18.6 12l-5.8 5.8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.9 2c-.9.6-1.5 1.1-1.5 2.1"/><circle cx="12" cy="16.6" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10M8 4c0 4 4 5 4 8s-4 4-4 8M16 4c0 4-4 5-4 8s4 4 4 8"/></symbol>
+  <symbol id="i-heartbreak" viewBox="0 0 24 24"><path d="M12 20.3c-.3 0-.6-.1-.8-.3C8.6 17.9 4 14.4 4 9.9 4 7.2 6.1 5 8.8 5c1.3 0 2.5.6 3.2 1.6C12.7 5.6 13.9 5 15.2 5 17.9 5 20 7.2 20 9.9c0 4.5-4.6 8-7.2 10.1-.2.2-.5.3-.8.3z" fill="currentColor" stroke="none"/><path d="m12.6 6.4-2.1 3.9 3.1 2.3-2.2 4.1" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<div id="app">
+  <div class="stage">
+    <div class="phone" id="phone">
+
+      <!-- ===================== MAIN MENU ===================== -->
+      <section class="screen screen-menu is-active" id="screen-menu" aria-label="Màn hình chính">
+        <div class="menu-bg" aria-hidden="true">
+          <span class="blob blob-1"></span>
+          <span class="blob blob-2"></span>
+          <span class="blob blob-3"></span>
+          <svg class="deco deco-1" viewBox="0 0 90 90"><path d="M18 74V34a10 10 0 0 1 10-10h32" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M52 10l22 14-22 14z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
+          <svg class="deco deco-2" viewBox="0 0 90 90"><path d="M72 16v40a10 10 0 0 1-10 10H30" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M38 52 16 66l22 14z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
+          <svg class="deco deco-3" viewBox="0 0 90 90"><path d="M20 70V26a8 8 0 0 1 8-8h14" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round"/><path d="M36 4l24 14-24 14z" fill="currentColor" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
+        </div>
+
+        <header class="menu-top">
+          <span class="brand-chip"><span class="brand-dot"></span>Maze Out</span>
+          <button class="icon-btn" id="btn-menu-sound" aria-label="Bật/tắt âm thanh">
+            <svg class="icon"><use id="menu-sound-icon" href="#i-sound-on"/></svg>
+          </button>
+        </header>
+
+        <div class="menu-hero">
+          <div class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+              <path d="M18 46V27a7 7 0 0 1 7-7h12" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
+              <path d="M36 11.5 51 20 36 28.5Z" fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h1 class="logo-title">Maze <span>Out</span></h1>
+          <p class="logo-sub">Giải phóng những mũi tên</p>
+        </div>
+
+        <div class="menu-actions">
+          <button class="btn btn-primary btn-lg btn-block" id="btn-play" disabled>
+            <svg class="icon"><use href="#i-play"/></svg>
+            <span id="btn-play-label">Đang tải…</span>
+          </button>
+          <button class="btn btn-soft btn-lg btn-block" id="btn-levels">
+            <svg class="icon"><use href="#i-grid"/></svg>
+            <span>Chọn màn</span>
+          </button>
+          <button class="btn btn-ghost btn-block" id="btn-howto">
+            <svg class="icon"><use href="#i-help"/></svg>
+            <span>Cách chơi</span>
+          </button>
+        </div>
+
+        <footer class="menu-foot">
+          <span id="menu-foot-text">5 màn chơi · 3 mạng · 1 lối đi</span>
+        </footer>
+      </section>
+
+      <!-- ===================== LEVEL SELECT ===================== -->
+      <section class="screen screen-levels" id="screen-levels" aria-label="Chọn màn chơi">
+        <header class="sub-header">
+          <button class="icon-btn" id="btn-levels-back" aria-label="Quay lại">
+            <svg class="icon"><use href="#i-back"/></svg>
+          </button>
+          <div class="sub-header-text">
+            <h2>Chọn màn chơi</h2>
+            <p id="levels-progress-label">Đã hoàn thành 0/5 màn</p>
+          </div>
+          <span class="icon-btn is-ghost" aria-hidden="true"></span>
+        </header>
+        <div class="levels-list" id="levels-list"></div>
+        <div class="levels-foot">
+          <button class="text-btn" id="btn-unlock-all">Mở khoá tất cả màn</button>
+        </div>
+      </section>
+
+      <!-- ===================== GAME ===================== -->
+      <section class="screen screen-game" id="screen-game" aria-label="Màn chơi">
+        <header class="hud">
+          <div class="hud-row hud-top">
+            <button class="icon-btn" id="btn-pause" aria-label="Tạm dừng">
+              <svg class="icon"><use href="#i-pause"/></svg>
+            </button>
+            <div class="level-pill">
+              <span class="level-pill-num" id="hud-level-num">Màn 1/5</span>
+              <span class="level-pill-dot"></span>
+              <span class="level-pill-name" id="hud-level-name">Khởi động</span>
+            </div>
+            <button class="icon-btn" id="btn-settings" aria-label="Cài đặt">
+              <svg class="icon"><use href="#i-gear"/></svg>
+            </button>
+          </div>
+          <div class="hud-row hud-stats">
+            <div class="hearts" id="hud-hearts" aria-label="Số mạng còn lại"></div>
+            <div class="progress-wrap">
+              <div class="progress-track"><div class="progress-fill" id="hud-progress-fill"></div></div>
+              <span class="progress-label" id="hud-progress-label">0/4</span>
+            </div>
+            <div class="timer" id="hud-timer">
+              <svg class="icon"><use href="#i-clock"/></svg>
+              <span id="hud-timer-text">01:00</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="tip-banner" id="tip-banner">
+          <svg class="icon tip-icon"><use href="#i-bulb"/></svg>
+          <span id="tip-text"></span>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <canvas id="board-canvas" aria-label="Bàn chơi Maze Out"></canvas>
+        </div>
+
+        <footer class="game-controls">
+          <button class="btn btn-soft" id="btn-hint">
+            <svg class="icon"><use href="#i-bulb"/></svg><span>Gợi ý</span>
+          </button>
+          <button class="btn btn-soft" id="btn-restart">
+            <svg class="icon"><use href="#i-restart"/></svg><span>Chơi lại</span>
+          </button>
+        </footer>
+      </section>
+
+      <!-- ===================== PAUSE POPUP ===================== -->
+      <div class="overlay" id="overlay-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal modal-compact">
+          <div class="modal-badge badge-blue"><svg class="icon"><use href="#i-pause"/></svg></div>
+          <h3 class="modal-title" id="pause-title">Tạm dừng</h3>
+          <p class="modal-sub" id="pause-sub">Màn 1 · Khởi động</p>
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-block" id="btn-resume">
+              <svg class="icon"><use href="#i-play"/></svg><span>Tiếp tục</span>
+            </button>
+            <div class="row-2">
+              <button class="btn btn-soft" id="btn-pause-restart">
+                <svg class="icon"><use href="#i-restart"/></svg><span>Chơi lại</span>
+              </button>
+              <button class="btn btn-soft" id="btn-pause-levels">
+                <svg class="icon"><use href="#i-grid"/></svg><span>Chọn màn</span>
+              </button>
+            </div>
+            <button class="btn btn-ghost btn-block btn-sm" id="btn-pause-sound">
+              <svg class="icon"><use id="pause-sound-icon" href="#i-sound-on"/></svg>
+              <span id="pause-sound-label">Âm thanh: Bật</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== WIN POPUP ===================== -->
+      <div class="overlay" id="overlay-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
+        <div class="modal">
+          <div class="modal-badge badge-gold"><svg class="icon"><use href="#i-trophy"/></svg></div>
+          <div class="stars" id="win-stars" aria-label="Số sao đạt được"></div>
+          <h3 class="modal-title" id="win-title">Hoàn thành!</h3>
+          <p class="modal-sub" id="win-sub"></p>
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-label">Thời gian</span>
+              <span class="stat-value" id="win-time">00:00</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Mạng còn lại</span>
+              <span class="stat-value" id="win-lives">3/3</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-block" id="btn-win-next">
+              <span id="btn-win-next-label">Màn tiếp theo</span>
+              <svg class="icon" id="win-next-icon"><use href="#i-next"/></svg>
+            </button>
+            <div class="row-2">
+              <button class="btn btn-soft" id="btn-win-replay">
+                <svg class="icon"><use href="#i-restart"/></svg><span>Chơi lại</span>
+              </button>
+              <button class="btn btn-soft" id="btn-win-levels">
+                <svg class="icon"><use href="#i-grid"/></svg><span>Chọn màn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== LOSE POPUP ===================== -->
+      <div class="overlay" id="overlay-lose" role="dialog" aria-modal="true" aria-labelledby="lose-title">
+        <div class="modal">
+          <div class="modal-badge badge-bad"><svg class="icon"><use id="lose-icon-use" href="#i-heartbreak"/></svg></div>
+          <h3 class="modal-title" id="lose-title">Hết mạng!</h3>
+          <p class="modal-sub" id="lose-sub"></p>
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-label">Mũi tên còn lại</span>
+              <span class="stat-value" id="lose-remaining">0</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Thời gian đã dùng</span>
+              <span class="stat-value" id="lose-time">00:00</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-block" id="btn-lose-retry">
+              <svg class="icon"><use href="#i-restart"/></svg><span>Thử lại</span>
+            </button>
+            <button class="btn btn-soft btn-block" id="btn-lose-levels">
+              <svg class="icon"><use href="#i-grid"/></svg><span>Chọn màn</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== SETTINGS POPUP ===================== -->
+      <div class="overlay" id="overlay-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal modal-compact">
+          <button class="modal-close" id="btn-settings-close" aria-label="Đóng">
+            <svg class="icon"><use href="#i-close"/></svg>
+          </button>
+          <h3 class="modal-title" id="settings-title">Cài đặt</h3>
+          <div class="setting-list">
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Âm thanh</div>
+                <div class="setting-desc">Hiệu ứng âm thanh khi chơi</div>
+              </div>
+              <button class="switch" id="switch-sound" role="switch" aria-checked="true" aria-label="Âm thanh">
+                <span class="switch-knob"></span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-name">Tiến trình</div>
+                <div class="setting-desc">Xoá toàn bộ màn đã mở khoá</div>
+              </div>
+              <button class="btn btn-soft btn-sm" id="btn-reset-progress">Xoá</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-settings-done">Xong</button>
+        </div>
+      </div>
+
+      <!-- ===================== HOW TO PLAY POPUP ===================== -->
+      <div class="overlay" id="overlay-howto" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+        <div class="modal">
+          <button class="modal-close" id="btn-howto-close" aria-label="Đóng">
+            <svg class="icon"><use href="#i-close"/></svg>
+          </button>
+          <div class="modal-badge badge-blue"><svg class="icon"><use href="#i-bulb"/></svg></div>
+          <h3 class="modal-title" id="howto-title">Cách chơi</h3>
+          <ol class="howto-list">
+            <li>
+              <span class="howto-num">1</span>
+              <div><b>Chạm mũi tên có đường ra trống.</b>
+              <p>Mũi tên sẽ trượt theo hướng đầu và rời khỏi bàn chơi.</p></div>
+            </li>
+            <li>
+              <span class="howto-num">2</span>
+              <div><b>Mũi tên gấp khúc uốn theo đầu.</b>
+              <p>Thân và đuôi đi theo đúng quỹ đạo đầu đã đi qua, giống một con rắn.</p></div>
+            </li>
+            <li>
+              <span class="howto-num">3</span>
+              <div><b>Đừng chạm mũi tên bị chặn.</b>
+              <p>Nó sẽ nhích đỏ và bạn mất một mạng. Bạn có 3 mạng và một đồng hồ đếm ngược.</p></div>
+            </li>
+            <li>
+              <span class="howto-num">4</span>
+              <div><b>Giải phóng hết mũi tên trước khi hết giờ.</b>
+              <p>Cần gợi ý? Nhấn nút “Gợi ý” dưới bàn chơi để làm nổi bật một mũi tên đi được.</p></div>
+            </li>
+          </ol>
+          <button class="btn btn-primary btn-block" id="btn-howto-done">Đã hiểu</button>
+        </div>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script src="levels/bundle.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/level-repository.js"></script>
+<script src="js/arrow.js"></script>
+<script src="js/game.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
